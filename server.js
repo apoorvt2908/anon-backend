@@ -34,11 +34,22 @@ io.on("connection", (socket) => {
   }
 
   // Handle messages
-  socket.on("message", (msg) => {
-    if (socket.partner) {
-      socket.partner.emit("message", msg);
-    }
-  });
+ socket.on("message", (msg) => {
+  if (socket.partner) {
+    // send message to partner
+    socket.partner.emit("message", { from: "partner", text: msg, status: "delivered" });
+
+    // update sender side with delivered tick
+    socket.emit("messageStatus", { text: msg, status: "delivered" });
+  }
+});
+
+// Optional: seen indicator when partner actually reads it
+socket.on("seen", (msgText) => {
+  if (socket.partner) {
+    socket.partner.emit("messageSeen", { text: msgText });
+  }
+});
 
   // Handle disconnect
   socket.on("disconnect", () => {
