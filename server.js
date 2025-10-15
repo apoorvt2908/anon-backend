@@ -2,9 +2,17 @@ const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const cors = require("cors");
+const mongoose = require("mongoose");
+const authRoutes = require("./routes/auth");
 
 const app = express();
 app.use(cors());
+app.use(express.json());
+
+mongoose.connect("mongodb+srv://anon_chat_admin:Q9cJBYk5jy8:6T!@cluster0.ulbc0cv.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0");
+
+app.use("/auth", authRoutes);
+
 
 const server = http.createServer(app);
 const io = new Server(server, {
